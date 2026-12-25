@@ -45,7 +45,7 @@ def main():
         p.add_argument('--'+name,type=lambda x:Path(x).resolve(),required=True)
     p.add_argument('--start',type=int,required=True)
     p.add_argument('--end',type=int,required=True)
-    p.add_argument('--camera-count',type=int,required=True,help='Total preparation camera count')
+    p.add_argument('--camera-count',type=int,required=True,help='Preparation camera count for cache sizing; cameras are read from inputs')
     p.add_argument('--holdout',type=int,nargs='+',default=[])
     for opt,v in [('anchor-step',2),('steps',10000),('batch-cameras',4),('neighbors',6),
                   ('matches',3000),('points-per-anchor',25862)]:

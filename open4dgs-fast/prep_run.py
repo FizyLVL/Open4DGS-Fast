@@ -128,6 +128,10 @@ def share_memfof(RB, torch, keep):
     import numpy as np
     flows, maps = OrderedDict(), OrderedDict()
     stats = {"done": 0, "reused": 0, "features_reused": 0, "half": None, "gap_px": None}
+    original_triplet_flows = RB.MemfofTemporalBackend.triplet_flows
+
+    def oversized(self, images):
+        return max(images[1].shape[:2]) > self.max_side
 
     def digest(im):
         return hashlib.blake2b(np.ascontiguousarray(im).data, digest_size=16, key=str(im.shape).encode()[:64]).digest()
@@ -157,6 +161,9 @@ def share_memfof(RB, torch, keep):
         return [x[0, :, :H, :W].float().cpu().numpy().astype(np.float16) for x in (bwd, fwd)] + [1.0]
 
     def triplet_flows(self, *images):
+        if oversized(self, images):
+            # Preserve the original backend's resize and flow scale.
+            return original_triplet_flows(self, *images)
         keys = [digest(im) for im in images]
         key = tuple(keys)
         if key in flows:
@@ -174,7 +181,7 @@ def share_memfof(RB, torch, keep):
         return flows[key]
 
     def choose_precision(self, *images):
-        if stats["half"] is None:                 # та же проверка, что в prep_fast.py
+        if stats["half"] is None and not oversized(self, images):
             keys = [None] * 3
             full, fast = compute(self, images, keys, False, False), compute(self, images, keys, True, False)
             gap = max(float(np.percentile(np.abs(p.astype(np.float32) - q.astype(np.float32)), 99)) for p, q in zip(full[:2], fast[:2]))

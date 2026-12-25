@@ -1,11 +1,13 @@
 """Verify CUDA runtime, extension kernels and MEMFOF interface without data/downloads."""
 import inspect
+import cv2
 import torch
 import romav2
 from memfof import MEMFOF
 from pytorch3d.ops import knn_points
 from gsplat.cuda._wrapper import fully_fused_projection
 from trigs.cli import train_from_colmap
+assert cv2.__version__, 'OpenCV import did not report a version'
 if not torch.cuda.is_available():
     raise SystemExit('CUDA unavailable; inspect the driver and PyTorch installation')
 assert 'fmap_cache' in inspect.signature(MEMFOF.forward).parameters, 'Wrong MEMFOF revision'
